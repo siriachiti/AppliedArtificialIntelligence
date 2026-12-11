@@ -8,5 +8,15 @@ namespace LanternHollow
         public const float MoveSpeed = 2.2f;   // units per second
         public const float Gravity = 18f;      // units per second, per second
         public const float JumpSpeed = 5.88f;  // units per second, upwards
+
+        // Platforms (units). Top surface is what Pip can stand on.
+        public const float PlatformWidth = 1.28f;   // units
+        public const float PlatformHeight = 0.16f;  // units
+        public const float Platform1Left = 3.0f;    // units
+        public const float Platform1Top = 0.8f;     // units
+        public const float Platform2Left = 5.2f;    // units
+        public const float Platform2Top = 1.5f;     // units
+        public const float Platform3Left = 7.4f;    // units
+        public const float Platform3Top = 0.8f;     // units
     }
 }
