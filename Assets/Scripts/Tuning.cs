@@ -11,5 +11,11 @@ namespace LanternHollow
         public const float PatienceLostPerSecond = 1f;      // patience per second
         public const float PatienceLostPerMistake = 15f;    // patience per mistake
         public const float ImpatientThreshold = 30f;        // below this → Impatient
+
+        // Vinyl restoration defect counts.
+        public const int DustCount = 5;
+        public const int CrackCount = 2;
+        public const int ScratchCount = 3;
+        public const int TurntableActionCount = 1;
     }
 }
