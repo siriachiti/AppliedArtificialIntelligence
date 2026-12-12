@@ -1,30 +1,32 @@
-# Lantern Hollow (Unity)
-2D platformer. Unity 6 (6000.6), C# 9.
+# The Vintage Shop: Restoring Memories (Unity)
+Cozy 2D restoration game, mouse only. Unity 6 (6000.x), C# 9. One scene: Assets/Scenes/Main.unity.
+One customer brings a damaged vinyl. The player cleans dust, glues cracks, polishes scratches, then presses Play.
+Win: the customer thanks the player and "Restored!" shows. Lose: patience reaches 0, the customer leaves.
+A Restart button resets everything.
 
-## Commands (through the Coplay MCP tools)
-- Compile check: read_console. 0 errors, 0 warnings.
-- Test: run_tests (EditMode), then get_test_job until it finishes.
-  Activate the testing group first: manage_tools, action activate, group testing.
-- Never run Unity from the command line (no -batchmode) and never use dotnet.
-  The Editor is already open: use the MCP tools.
-- Play: a human presses Play
+## Files
+- Assets/Scripts/Tuning.cs: all game numbers.
+- Assets/Scripts/CustomerBrain.cs: pure function, senses in, action out. No UnityEngine types.
+- Assets/Scripts/RestorationJob.cs: steps, mistakes, progress. Plain C#, no UnityEngine types.
+- Assets/Tests/EditMode/: one test file per script.
 
-## Map
-- Assets/Scripts/Tuning.cs        all game numbers (Unity units and seconds, Y points up)
-- Assets/Scripts/                 game code (assembly LanternHollow)
-- Assets/Tests/EditMode/          NUnit tests (assembly LanternHollow.Tests.EditMode)
-- Assets/Scenes/Main.unity        the level
+## Commands (Coplay MCP tools)
+- Compile: read_console. 0 errors.
+- Test: run_tests (EditMode), then get_test_job.
+- Never run Unity from the command line or dotnet. A human presses Play.
 
 ## Rules
 - All game numbers live in Assets/Scripts/Tuning.cs.
+- Game logic stays in pure C# classes; MonoBehaviours only read input, call the logic and draw.
+- Input is mouse only (clicks on objects and UI buttons). No keyboard controls.
 - Never edit a test to make it pass.
-- Keep changes small. Touch only files named
-  in the task. Ask before adding a package.
-- Unity compiles C# 9. Use block namespaces (namespace LanternHollow { }), never namespace LanternHollow;. Copy the style of Tuning.cs.
-- After every change: read_console, then run the EditMode tests.
-- If the same Console error appears after two fixes, stop and report it.
-- Never delete assets or scenes. Keep every .meta file next to its asset.
-- Do not run git commit: a human commits.
+- Keep changes small. Touch only the files named in the task. Ask before adding a package.
+- Unity uses C# 9: block namespaces with braces only.
+- After every change: read_console, then the EditMode tests.
+- Same Console error twice: stop and report it.
+- Never delete assets or scenes. Keep .meta files.
+- Text on screen is drawn by Unity UI with a font, never baked into images.
+- A human commits. Do not run git commit.
 
 ## Not now
-No menus, no save system, no multiplayer.
+No money, rewards, decorations, extra customers, save system, menus or sound unless the task asks.
