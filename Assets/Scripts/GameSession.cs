@@ -33,6 +33,15 @@ namespace LanternHollow
             }
         }
 
+        public void Restart()
+        {
+            Phase = GamePhase.Intro;
+            Elapsed = 0f;
+            Patience = Tuning.MaxPatience;
+            CustomerAction = CustomerAction.Wait;
+            Job.Restart();
+        }
+
         public void Tick(float dt)
         {
             if (Phase != GamePhase.Playing)

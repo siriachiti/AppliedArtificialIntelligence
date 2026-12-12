@@ -184,5 +184,93 @@ namespace LanternHollow.Tests
 
             Assert.AreEqual(GamePhase.Lost, session.Phase);
         }
+
+        [Test]
+        public void RestartFromActiveState_ResetsToIntro()
+        {
+            var session = new GameSession();
+
+            session.Start();
+            session.Tick(30f);
+            session.ApplyTool(Tool.Sponge, Target.Crack);
+            session.ApplyTool(Tool.Sponge, Target.Crack);
+
+            Assert.AreEqual(2, session.Job.Mistakes);
+
+            session.Restart();
+
+            Assert.AreEqual(GamePhase.Intro, session.Phase);
+            Assert.AreEqual(0f, session.Elapsed, Tolerance);
+            Assert.AreEqual(120f, session.Patience, Tolerance);
+            Assert.AreEqual(CustomerAction.Wait, session.CustomerAction);
+            Assert.AreEqual(RestorationStep.Clean, session.Job.Step);
+            Assert.AreEqual(0, session.Job.Mistakes);
+            Assert.AreEqual(0f, session.Job.Progress, Tolerance);
+        }
+
+        [Test]
+        public void RestartFromLost_ResetsToIntro()
+        {
+            var session = new GameSession();
+
+            session.Start();
+            session.Tick(120f);
+
+            Assert.AreEqual(GamePhase.Lost, session.Phase);
+
+            session.Restart();
+
+            Assert.AreEqual(GamePhase.Intro, session.Phase);
+
+            session.Start();
+            session.Tick(10f);
+
+            Assert.AreEqual(GamePhase.Playing, session.Phase);
+            Assert.AreEqual(110f, session.Patience, Tolerance);
+            Assert.AreEqual(CustomerAction.Wait, session.CustomerAction);
+        }
+
+        [Test]
+        public void RestartFromWon_ResetsToIntro()
+        {
+            var session = new GameSession();
+
+            session.Start();
+
+            for (int i = 0; i < 5; i++)
+            {
+                session.ApplyTool(Tool.Sponge, Target.Dust);
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                session.ApplyTool(Tool.Glue, Target.Crack);
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                session.ApplyTool(Tool.Spray, Target.Scratch);
+            }
+            session.ApplyTool(Tool.Play, Target.Turntable);
+
+            Assert.AreEqual(GamePhase.Won, session.Phase);
+
+            session.Restart();
+
+            Assert.AreEqual(GamePhase.Intro, session.Phase);
+            Assert.AreEqual(RestorationStep.Clean, session.Job.Step);
+        }
+
+        [Test]
+        public void RestartInIntro_StaysUnchanged()
+        {
+            var session = new GameSession();
+
+            session.Restart();
+
+            Assert.AreEqual(GamePhase.Intro, session.Phase);
+            Assert.AreEqual(0f, session.Elapsed, Tolerance);
+            Assert.AreEqual(120f, session.Patience, Tolerance);
+            Assert.AreEqual(CustomerAction.Wait, session.CustomerAction);
+            Assert.AreEqual(RestorationStep.Clean, session.Job.Step);
+        }
     }
 }
