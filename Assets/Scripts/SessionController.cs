@@ -11,6 +11,8 @@ namespace LanternHollow
         [SerializeField] private GameObject _introPanel;
         [SerializeField] private Text _introText;
         [SerializeField] private string introText = "Hello, dear. My wife Eleanor and I danced to this record every anniversary. It was scratched during our move, but I couldn't bear to throw it away. Could you help me hear our song once more?";
+        [SerializeField] private Button _startButton;
+        [SerializeField] private GameObject _gamePanel;
 
         private readonly GameSession _session = new GameSession();
         public GameSession Session => _session;
@@ -18,6 +20,7 @@ namespace LanternHollow
         private void Awake()
         {
             _introText.text = introText;
+            _startButton.onClick.AddListener(StartSession);
         }
 
         private void Update()
@@ -52,6 +55,7 @@ namespace LanternHollow
         {
             _session.Start();
             _introPanel.SetActive(false);
+            _gamePanel.SetActive(true);
         }
     }
 }

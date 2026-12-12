@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -52,8 +53,25 @@ namespace LanternHollow
 
         public void OnPlayClicked()
         {
-            _session.ApplyTool(Tool.Play, Target.Turntable);
+            bool applied = _session.ApplyTool(Tool.Play, Target.Turntable);
+            if (applied)
+            {
+                var playImage = _playButton.GetComponent<Image>();
+                if (playImage != null) playImage.color = new Color(0.2f, 0.7f, 0.3f);
+            }
+            else
+            {
+                StartCoroutine(FlashPlayButtonRed());
+            }
             RefreshStatus();
+        }
+
+        private IEnumerator FlashPlayButtonRed()
+        {
+            var playImage = _playButton.GetComponent<Image>();
+            if (playImage != null) playImage.color = new Color(0.8f, 0.2f, 0.2f);
+            yield return new WaitForSeconds(Tuning.PlayFlashSeconds);
+            if (playImage != null) playImage.color = new Color(0.25f, 0.25f, 0.25f);
         }
 
         private void OnSpongeClicked()
@@ -88,7 +106,7 @@ namespace LanternHollow
         {
             if (button.targetGraphic != null)
             {
-                button.targetGraphic.color = selected ? new Color(1f, 0.9f, 0.4f) : Color.white;
+                button.targetGraphic.color = selected ? new Color(0.85f, 0.6f, 0.1f) : new Color(0.25f, 0.25f, 0.25f);
             }
         }
     }
