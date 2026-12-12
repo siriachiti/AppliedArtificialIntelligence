@@ -10,12 +10,15 @@ namespace LanternHollow
         [SerializeField] private Button _glueButton;
         [SerializeField] private Button _sprayButton;
         [SerializeField] private Button _playButton;
+        [SerializeField] private SessionController _sessionController;
 
-        private readonly RestorationJob _job = new RestorationJob();
+        private GameSession _session;
         private Tool? _selectedTool;
 
         private void Awake()
         {
+            _session = _sessionController.Session;
+
             _spongeButton.onClick.AddListener(OnSpongeClicked);
             _glueButton.onClick.AddListener(OnGlueClicked);
             _sprayButton.onClick.AddListener(OnSprayClicked);
@@ -38,7 +41,7 @@ namespace LanternHollow
                 return;
             }
 
-            bool applied = _job.ApplyTool(_selectedTool.Value, spot.Target);
+            bool applied = _session.ApplyTool(_selectedTool.Value, spot.Target);
             if (applied)
             {
                 spot.gameObject.SetActive(false);
@@ -49,7 +52,7 @@ namespace LanternHollow
 
         public void OnPlayClicked()
         {
-            _job.ApplyTool(Tool.Play, Target.Turntable);
+            _session.ApplyTool(Tool.Play, Target.Turntable);
             RefreshStatus();
         }
 
@@ -70,8 +73,8 @@ namespace LanternHollow
 
         private void RefreshStatus()
         {
-            int percent = Mathf.RoundToInt(_job.Progress * 100f);
-            _statusText.text = $"Step: {_job.Step} | Mistakes: {_job.Mistakes} | Progress: {percent}%";
+            int percent = Mathf.RoundToInt(_session.Job.Progress * 100f);
+            _statusText.text = $"Step: {_session.Job.Step} | Mistakes: {_session.Job.Mistakes} | Progress: {percent}%";
         }
 
         private void HighlightSelectedTool()
