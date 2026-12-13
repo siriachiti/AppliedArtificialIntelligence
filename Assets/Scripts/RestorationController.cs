@@ -13,6 +13,8 @@ namespace LanternHollow
         [SerializeField] private Button _playButton;
         [SerializeField] private SessionController _sessionController;
 
+        [SerializeField] private DefectSpot[] _defectSpots;
+        [SerializeField] private Color _defaultButtonColor = new Color(0.25f, 0.25f, 0.25f);
         private GameSession _session;
         private Tool? _selectedTool;
 
@@ -108,6 +110,21 @@ namespace LanternHollow
             {
                 button.targetGraphic.color = selected ? new Color(0.85f, 0.6f, 0.1f) : new Color(0.25f, 0.25f, 0.25f);
             }
+        }
+
+        public void ResetView()
+        {
+            StopAllCoroutines();
+            foreach (var spot in _defectSpots)
+            {
+                if (spot != null) spot.gameObject.SetActive(true);
+            }
+            _selectedTool = null;
+            SetHighlight(_spongeButton, false);
+            SetHighlight(_glueButton, false);
+            SetHighlight(_sprayButton, false);
+            if (_playButton.image != null) _playButton.image.color = _defaultButtonColor;
+            RefreshStatus();
         }
     }
 }
