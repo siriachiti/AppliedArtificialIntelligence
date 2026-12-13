@@ -18,46 +18,42 @@ namespace LanternHollow
         [SerializeField] private string thankText = "Oh, bless you... it sounds just as sweet as the evening we danced in the sunlit garden.";
         [SerializeField] private string leaveText = "Never mind... Thank you for trying anyway.";
 
-        [SerializeField] private GameObject _resultPanel;        [SerializeField] private GameObject _titlePanel;
+        [SerializeField] private GameObject _resultPanel;
+        [SerializeField] private GameObject _titlePanel;
+
+        [SerializeField] private Button _titlePlayButton;
+        [SerializeField] private Button _restartButton;
+        [SerializeField] private Button _mainMenuButton;
+        [SerializeField] private Button _nextCustomerButton;
+
+        [SerializeField] private Text _resultHeadline;
+        [SerializeField] private Text _resultDialogue;
+        [SerializeField] private GameObject _memoryImage;
+
         private readonly GameSession _session = new GameSession();
         public GameSession Session => _session;
 
-public void Awake()
+        private GamePhase _lastPhase;
+
+        public void Awake()
         {
             _introText.text = introText;
             _startButton.onClick.AddListener(StartSession);
 
-            // Wire up TitlePanel Play button
-
-            // Set initial panel states
-            _titlePanel.SetActive(true);
-            _introPanel.SetActive(false);
-            _gamePanel.SetActive(false);
-
-            // Set title text
-            var titleText = _titlePanel.GetComponentInChildren<Text>();
-            if (titleText != null)
+            if (_titlePlayButton != null)
             {
-                titleText.text = "The Vintage Shop: Restoring Memories";
-                // Try to use legacy font
-                var font = Resources.Load<Font>("LegacyRuntime");
-                if (font != null) titleText.font = font;
-            }            _resultPanel.SetActive(false);            var titlePlayButton = _titlePanel.GetComponentInChildren<Button>();
-            if (titlePlayButton != null)
-            {
-                titlePlayButton.onClick.AddListener(() =>
+                _titlePlayButton.onClick.AddListener(() =>
                 {
                     Session.Restart();
                     _restorationController.ResetView();
                     _titlePanel.SetActive(false);
                     _introPanel.SetActive(true);
                 });
+            }
 
-            // Wire up ResultPanel buttons
-            var resultRestartButton = _resultPanel.GetComponentInChildren<Button>();
-            if (resultRestartButton != null)
+            if (_restartButton != null)
             {
-                resultRestartButton.onClick.AddListener(() =>
+                _restartButton.onClick.AddListener(() =>
                 {
                     Session.Restart();
                     _restorationController.ResetView();
@@ -65,10 +61,10 @@ public void Awake()
                     _introPanel.SetActive(true);
                 });
             }
-            var resultMainMenuButton = _resultPanel.GetComponentInChildren<Button>();
-            if (resultMainMenuButton != null)
+
+            if (_mainMenuButton != null)
             {
-                resultMainMenuButton.onClick.AddListener(() =>
+                _mainMenuButton.onClick.AddListener(() =>
                 {
                     Session.Restart();
                     _restorationController.ResetView();
@@ -76,18 +72,24 @@ public void Awake()
                     _titlePanel.SetActive(true);
                 });
             }
-            var resultNextCustomerButton = _resultPanel.GetComponentInChildren<Button>();
-            if (resultNextCustomerButton != null)
+
+            if (_nextCustomerButton != null)
             {
-                resultNextCustomerButton.interactable = false;
-                resultNextCustomerButton.onClick.AddListener(() =>
+                _nextCustomerButton.interactable = false;
+                _nextCustomerButton.onClick.AddListener(() =>
                 {
                     // Next customer button is disabled
                 });
-            }            }
+            }
+
+            _titlePanel.SetActive(true);
+            _introPanel.SetActive(false);
+            _gamePanel.SetActive(false);
+
+            _resultPanel.SetActive(false);
         }
 
-private void Update()
+        private void Update()
         {
             _session.Tick(Time.deltaTime);
 
@@ -99,59 +101,73 @@ private void Update()
             {
                 case CustomerAction.Wait:
                     _customerPlaceholder.color = new Color(0f, 0.5f, 0.5f);
-                    break; // teal
+                    break;
                 case CustomerAction.Impatient:
                     _customerPlaceholder.color = new Color(1f, 0.5f, 0f);
-                    break; // orange
+                    break;
                 case CustomerAction.Leave:
                     _customerPlaceholder.color = new Color(0.5f, 0.5f, 0.5f);
-                    break; // grey
+                    break;
                 case CustomerAction.Thank:
                     _customerPlaceholder.color = new Color(0f, 0.75f, 0f);
-                    break; // green
+                    break;
             }
 
             RectTransform fillRect = _patienceFill.rectTransform;
             fillRect.sizeDelta = new Vector2(300f * _session.Patience / Tuning.MaxPatience, fillRect.sizeDelta.y);
 
-            // Show ResultPanel when game is won or lost
-            if (_session.Phase == GamePhase.Won)
+            if (_session.Phase == GamePhase.Won || _session.Phase == GamePhase.Lost)
             {
-                _resultPanel.SetActive(true);
-                // Set headline and dialogue
-                var headlineText = _resultPanel.GetComponentInChildren<Text>();
-                if (headlineText != null)
+                if (_lastPhase != _session.Phase)
                 {
-                    headlineText.text = "Restored!";
+                    _lastPhase = _session.Phase;
+                    _gamePanel.SetActive(false);
+                    _resultPanel.SetActive(true);
+                    if (_resultHeadline != null)
+                    {
+                        switch (_session.Phase)
+                        {
+                            case GamePhase.Won:
+                                _resultHeadline.text = "Restored!";
+                                break;
+                            case GamePhase.Lost:
+                                _resultHeadline.text = "The customer left";
+                                break;
+                        }
+                    }
+                    if (_resultDialogue != null)
+                    {
+                        switch (_session.Phase)
+                        {
+                            case GamePhase.Won:
+                                _resultDialogue.text = thankText;
+                                break;
+                            case GamePhase.Lost:
+                                _resultDialogue.text = leaveText;
+                                break;
+                        }
+                    }
+                    if (_memoryImage != null)
+                    {
+                        switch (_session.Phase)
+                        {
+                            case GamePhase.Won:
+                                _memoryImage.SetActive(true);
+                                break;
+                            case GamePhase.Lost:
+                                _memoryImage.SetActive(false);
+                                break;
+                        }
+                    }
                 }
-                var dialogueText = _resultPanel.GetComponentInChildren<Text>();
-                if (dialogueText != null)
-                {
-                    dialogueText.text = thankText;
-                }
-                var memoryImage = _resultPanel.GetComponentInChildren<Image>();
-                if (memoryImage != null) memoryImage.gameObject.SetActive(true);
-            }
-            else if (_session.Phase == GamePhase.Lost)
-            {
-                _resultPanel.SetActive(true);
-                // Set headline and dialogue
-                var headlineText = _resultPanel.GetComponentInChildren<Text>();
-                if (headlineText != null)
-                {
-                    headlineText.text = "The customer left";
-                }
-                var dialogueText = _resultPanel.GetComponentInChildren<Text>();
-                if (dialogueText != null)
-                {
-                    dialogueText.text = leaveText;
-                }
-                var memoryImage = _resultPanel.GetComponentInChildren<Image>();
-                if (memoryImage != null) memoryImage.gameObject.SetActive(false);
             }
             else
             {
-                _resultPanel.SetActive(false);
+                if (_lastPhase != _session.Phase)
+                {
+                    _lastPhase = _session.Phase;
+                    _resultPanel.SetActive(false);
+                }
             }
         }
 
