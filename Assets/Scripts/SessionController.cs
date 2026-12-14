@@ -35,141 +35,159 @@ namespace LanternHollow
 
         private GamePhase _lastPhase;
 
-        public void Awake()
+public void Awake()
+    {
+        _introText.text = introText;
+        _startButton.onClick.AddListener(StartSession);
+
+        if (_titlePlayButton != null)
         {
-            _introText.text = introText;
-            _startButton.onClick.AddListener(StartSession);
-
-            if (_titlePlayButton != null)
+            _titlePlayButton.onClick.AddListener(() =>
             {
-                _titlePlayButton.onClick.AddListener(() =>
-                {
-                    Session.Restart();
-                    _restorationController.ResetView();
-                    _titlePanel.SetActive(false);
-                    _introPanel.SetActive(true);
-                });
-            }
-
-            if (_restartButton != null)
-            {
-                _restartButton.onClick.AddListener(() =>
-                {
-                    Session.Restart();
-                    _restorationController.ResetView();
-                    _resultPanel.SetActive(false);
-                    _introPanel.SetActive(true);
-                });
-            }
-
-            if (_mainMenuButton != null)
-            {
-                _mainMenuButton.onClick.AddListener(() =>
-                {
-                    Session.Restart();
-                    _restorationController.ResetView();
-                    _resultPanel.SetActive(false);
-                    _titlePanel.SetActive(true);
-                });
-            }
-
-            if (_nextCustomerButton != null)
-            {
-                _nextCustomerButton.interactable = false;
-                _nextCustomerButton.onClick.AddListener(() =>
-                {
-                    // Next customer button is disabled
-                });
-            }
-
-            _titlePanel.SetActive(true);
-            _introPanel.SetActive(false);
-            _gamePanel.SetActive(false);
-
-            _resultPanel.SetActive(false);
+                Session.Restart();
+                _restorationController.ResetView();
+                _titlePanel.SetActive(false);
+                _introPanel.SetActive(true);
+            });
         }
 
-        private void Update()
+        if (_restartButton != null)
         {
-            _session.Tick(Time.deltaTime);
+            _restartButton.onClick.AddListener(() =>
+            {
+                Session.Restart();
+                _restorationController.ResetView();
+                _resultPanel.SetActive(false);
+                _introPanel.SetActive(true);
+            });
+        }
 
-            int minutes = Mathf.FloorToInt(_session.Elapsed / 60f);
-            int seconds = Mathf.FloorToInt(_session.Elapsed % 60f);
-            _clockText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+        if (_mainMenuButton != null)
+        {
+            _mainMenuButton.onClick.AddListener(() =>
+            {
+                Session.Restart();
+                _restorationController.ResetView();
+                _resultPanel.SetActive(false);
+                _titlePanel.SetActive(true);
+            });
+        }
 
-            switch (_session.CustomerAction)
+        if (_nextCustomerButton != null)
+        {
+            _nextCustomerButton.interactable = false;
+            _nextCustomerButton.onClick.AddListener(() =>
+            {
+                // Next customer button is disabled
+            });
+        }
+
+        _titlePanel.SetActive(true);
+        _introPanel.SetActive(false);
+        _gamePanel.SetActive(false);
+
+        _resultPanel.SetActive(false);
+
+        _customerPlaceholder.sprite = _arthurWait;
+        _customerPlaceholder.color = new Color(1f, 1f, 1f);
+        _lastAction = CustomerAction.Wait;
+    }
+
+        [SerializeField] private Sprite _arthurWait;
+        [SerializeField] private Sprite _arthurImpatient;
+        [SerializeField] private Sprite _arthurLeave;
+        [SerializeField] private Sprite _arthurThank;
+
+        private CustomerAction _lastAction;
+
+
+private void Update()
+    {
+        _session.Tick(Time.deltaTime);
+
+        int minutes = Mathf.FloorToInt(_session.Elapsed / 60f);
+        int seconds = Mathf.FloorToInt(_session.Elapsed % 60f);
+        _clockText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+
+        var action = _session.CustomerAction;
+        if (action != _lastAction)
+        {
+            _lastAction = action;
+            switch (action)
             {
                 case CustomerAction.Wait:
-                    _customerPlaceholder.color = new Color(0f, 0.5f, 0.5f);
+                    _customerPlaceholder.sprite = _arthurWait;
                     break;
                 case CustomerAction.Impatient:
-                    _customerPlaceholder.color = new Color(1f, 0.5f, 0f);
+                    _customerPlaceholder.sprite = _arthurImpatient;
                     break;
                 case CustomerAction.Leave:
-                    _customerPlaceholder.color = new Color(0.5f, 0.5f, 0.5f);
+                    _customerPlaceholder.sprite = _arthurLeave;
                     break;
                 case CustomerAction.Thank:
-                    _customerPlaceholder.color = new Color(0f, 0.75f, 0f);
+                    _customerPlaceholder.sprite = _arthurThank;
                     break;
             }
+            _customerPlaceholder.color = new Color(1f, 1f, 1f);
+        }
 
-            RectTransform fillRect = _patienceFill.rectTransform;
-            fillRect.sizeDelta = new Vector2(300f * _session.Patience / Tuning.MaxPatience, fillRect.sizeDelta.y);
+        RectTransform fillRect = _patienceFill.rectTransform;
+        fillRect.sizeDelta = new Vector2(300f * _session.Patience / Tuning.MaxPatience, fillRect.sizeDelta.y);
 
-            if (_session.Phase == GamePhase.Won || _session.Phase == GamePhase.Lost)
+        if (_session.Phase == GamePhase.Won || _session.Phase == GamePhase.Lost)
+        {
+            if (_lastPhase != _session.Phase)
             {
-                if (_lastPhase != _session.Phase)
+                _lastPhase = _session.Phase;
+                _gamePanel.SetActive(false);
+                _resultPanel.SetActive(true);
+                if (_resultHeadline != null)
                 {
-                    _lastPhase = _session.Phase;
-                    _gamePanel.SetActive(false);
-                    _resultPanel.SetActive(true);
-                    if (_resultHeadline != null)
+                    switch (_session.Phase)
                     {
-                        switch (_session.Phase)
-                        {
-                            case GamePhase.Won:
-                                _resultHeadline.text = "Restored!";
-                                break;
-                            case GamePhase.Lost:
-                                _resultHeadline.text = "The customer left";
-                                break;
-                        }
-                    }
-                    if (_resultDialogue != null)
-                    {
-                        switch (_session.Phase)
-                        {
-                            case GamePhase.Won:
-                                _resultDialogue.text = thankText;
-                                break;
-                            case GamePhase.Lost:
-                                _resultDialogue.text = leaveText;
-                                break;
-                        }
-                    }
-                    if (_memoryImage != null)
-                    {
-                        switch (_session.Phase)
-                        {
-                            case GamePhase.Won:
-                                _memoryImage.SetActive(true);
-                                break;
-                            case GamePhase.Lost:
-                                _memoryImage.SetActive(false);
-                                break;
-                        }
+                        case GamePhase.Won:
+                            _resultHeadline.text = "Restored!";
+                            break;
+                        case GamePhase.Lost:
+                            _resultHeadline.text = "The customer left";
+                            break;
                     }
                 }
-            }
-            else
-            {
-                if (_lastPhase != _session.Phase)
+                if (_resultDialogue != null)
                 {
-                    _lastPhase = _session.Phase;
-                    _resultPanel.SetActive(false);
+                    switch (_session.Phase)
+                    {
+                        case GamePhase.Won:
+                            _resultDialogue.text = thankText;
+                            break;
+                        case GamePhase.Lost:
+                            _resultDialogue.text = leaveText;
+                            break;
+                    }
+                }
+                if (_memoryImage != null)
+                {
+                    switch (_session.Phase)
+                    {
+                        case GamePhase.Won:
+                            _memoryImage.SetActive(true);
+                            break;
+                        case GamePhase.Lost:
+                            _memoryImage.SetActive(false);
+                            break;
+                    }
                 }
             }
         }
+        else
+        {
+            if (_lastPhase != _session.Phase)
+            {
+                _lastPhase = _session.Phase;
+                _resultPanel.SetActive(false);
+            }
+        }
+    }
 
         public void StartSession()
         {

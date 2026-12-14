@@ -2401,7 +2401,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0.5, b: 0.5, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2410,7 +2410,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 0}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -4026,6 +4026,10 @@ MonoBehaviour:
   _resultHeadline: {fileID: 490060184}
   _resultDialogue: {fileID: 641247272}
   _memoryImage: {fileID: 2114405316}
+  _arthurWait: {fileID: 4591269107386469260, guid: b51a10d5b1ada144888ba2e63165e7fc, type: 3}
+  _arthurImpatient: {fileID: -3596187620746848532, guid: 9320d1a03306fe340b8e38a3288efdbb, type: 3}
+  _arthurLeave: {fileID: -3405064620199590701, guid: fa69df5a82fe34243878ef8a90d8b257, type: 3}
+  _arthurThank: {fileID: 5933466269788463642, guid: 635584f27a494d84c9e0e3996a6f2880, type: 3}
 --- !u!4 &1705043612
 Transform:
   m_ObjectHideFlags: 0
