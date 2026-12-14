@@ -14,7 +14,7 @@ namespace LanternHollow
         [SerializeField] private SessionController _sessionController;
 
         [SerializeField] private DefectSpot[] _defectSpots;
-        [SerializeField] private Color _defaultButtonColor = new Color(0.25f, 0.25f, 0.25f);
+        [SerializeField] private Color _defaultButtonColor = new Color(1f, 1f, 1f);
         private GameSession _session;
         private Tool? _selectedTool;
 
@@ -73,7 +73,7 @@ namespace LanternHollow
             var playImage = _playButton.GetComponent<Image>();
             if (playImage != null) playImage.color = new Color(0.8f, 0.2f, 0.2f);
             yield return new WaitForSeconds(Tuning.PlayFlashSeconds);
-            if (playImage != null) playImage.color = new Color(0.25f, 0.25f, 0.25f);
+            if (playImage != null) playImage.color = new Color(1f, 1f, 1f);
         }
 
         private void OnSpongeClicked()
@@ -105,12 +105,22 @@ namespace LanternHollow
         }
 
         private static void SetHighlight(Button button, bool selected)
+    {
+        if (button.targetGraphic != null)
         {
-            if (button.targetGraphic != null)
+            var rect = button.targetGraphic.transform as RectTransform;
+            if (selected)
             {
-                button.targetGraphic.color = selected ? new Color(0.85f, 0.6f, 0.1f) : new Color(0.25f, 0.25f, 0.25f);
+                button.targetGraphic.color = new Color(1f, 0.85f, 0.55f);
+                if (rect != null) rect.localScale = new Vector3(1.15f, 1.15f, 1f);
+            }
+            else
+            {
+                button.targetGraphic.color = new Color(1f, 1f, 1f);
+                if (rect != null) rect.localScale = Vector3.one;
             }
         }
+    }
 
         public void ResetView()
         {
