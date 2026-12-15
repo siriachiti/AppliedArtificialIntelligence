@@ -1,5 +1,6 @@
 namespace LanternHollow
 {
+    using System.Collections;
     using UnityEngine;
     using UnityEngine.UI;
 
@@ -13,6 +14,8 @@ namespace LanternHollow
         [SerializeField] private string introText = "Hello, dear. My wife Eleanor and I danced to this record every anniversary. It was scratched during our move, but I couldn't bear to throw it away. Could you help me hear our song once more?";
         [SerializeField] private Button _startButton;
         [SerializeField] private GameObject _gamePanel;
+
+        [SerializeField] private GameObject _turntableView;
 
         [SerializeField] private RestorationController _restorationController;
         [SerializeField] private string thankText = "Oh, bless you... it sounds just as sweet as the evening we danced in the sunlit garden.";
@@ -45,6 +48,8 @@ public void Awake()
             _titlePlayButton.onClick.AddListener(() =>
             {
                 Session.Restart();
+                StopAllCoroutines();
+                _turntableView.SetActive(false);
                 _restorationController.ResetView();
                 _titlePanel.SetActive(false);
                 _introPanel.SetActive(true);
@@ -56,6 +61,8 @@ public void Awake()
             _restartButton.onClick.AddListener(() =>
             {
                 Session.Restart();
+                StopAllCoroutines();
+                _turntableView.SetActive(false);
                 _restorationController.ResetView();
                 _resultPanel.SetActive(false);
                 _introPanel.SetActive(true);
@@ -67,6 +74,8 @@ public void Awake()
             _mainMenuButton.onClick.AddListener(() =>
             {
                 Session.Restart();
+                StopAllCoroutines();
+                _turntableView.SetActive(false);
                 _restorationController.ResetView();
                 _resultPanel.SetActive(false);
                 _titlePanel.SetActive(true);
@@ -140,41 +149,26 @@ private void Update()
             {
                 _lastPhase = _session.Phase;
                 _gamePanel.SetActive(false);
-                _resultPanel.SetActive(true);
-                if (_resultHeadline != null)
+
+                if (_session.Phase == GamePhase.Won)
                 {
-                    switch (_session.Phase)
-                    {
-                        case GamePhase.Won:
-                            _resultHeadline.text = "Restored!";
-                            break;
-                        case GamePhase.Lost:
-                            _resultHeadline.text = "The customer left";
-                            break;
-                    }
+                    _turntableView.SetActive(true);
+                    StartCoroutine(ShowResultAfterSpin());
                 }
-                if (_resultDialogue != null)
+                else
                 {
-                    switch (_session.Phase)
+                    _resultPanel.SetActive(true);
+                    if (_resultHeadline != null)
                     {
-                        case GamePhase.Won:
-                            _resultDialogue.text = thankText;
-                            break;
-                        case GamePhase.Lost:
-                            _resultDialogue.text = leaveText;
-                            break;
+                        _resultHeadline.text = "The customer left";
                     }
-                }
-                if (_memoryImage != null)
-                {
-                    switch (_session.Phase)
+                    if (_resultDialogue != null)
                     {
-                        case GamePhase.Won:
-                            _memoryImage.SetActive(true);
-                            break;
-                        case GamePhase.Lost:
-                            _memoryImage.SetActive(false);
-                            break;
+                        _resultDialogue.text = leaveText;
+                    }
+                    if (_memoryImage != null)
+                    {
+                        _memoryImage.SetActive(false);
                     }
                 }
             }
@@ -188,6 +182,25 @@ private void Update()
             }
         }
     }
+
+        private IEnumerator ShowResultAfterSpin()
+        {
+            yield return new WaitForSeconds(Tuning.TurntableSpinSeconds);
+            _turntableView.SetActive(false);
+            _resultPanel.SetActive(true);
+            if (_resultHeadline != null)
+            {
+                _resultHeadline.text = "Restored!";
+            }
+            if (_resultDialogue != null)
+            {
+                _resultDialogue.text = thankText;
+            }
+            if (_memoryImage != null)
+            {
+                _memoryImage.SetActive(true);
+            }
+        }
 
         public void StartSession()
         {

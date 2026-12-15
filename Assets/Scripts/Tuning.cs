@@ -20,5 +20,9 @@ namespace LanternHollow
         public const int CrackCount = 2;
         public const int ScratchCount = 3;
         public const int TurntableActionCount = 1;
+
+        // Turntable victory animation timings (view-only; no logic impact).
+        public const float TurntableSpinSeconds = 2f;
+        public const float VinylSpinDegreesPerSecond = 120f;
     }
 }
