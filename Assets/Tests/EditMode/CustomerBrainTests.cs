@@ -15,11 +15,11 @@ namespace LanternHollow.Tests
         }
 
         [Test]
-        public void TenSecondsTwoMistakesProgressHalfWait_Patience80_ActionWait()
+        public void TenSecondsTwoMistakesProgressHalfWait_Patience80_ActionImpatient()
         {
             var decision = CustomerBrain.Decide(10f, 2, 0.5f, CustomerAction.Wait);
             Assert.AreEqual(80f, decision.Patience, Tolerance);
-            Assert.AreEqual(CustomerAction.Wait, decision.Action);
+            Assert.AreEqual(CustomerAction.Impatient, decision.Action);
         }
 
         [Test]

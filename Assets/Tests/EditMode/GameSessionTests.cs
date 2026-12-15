@@ -50,7 +50,7 @@ namespace LanternHollow.Tests
         }
 
         [Test]
-        public void StartThenTwoMistakesAndTickTen_ElapsedTen_Mistakes2_Patience80_Wait()
+        public void StartThenTwoMistakesAndTickTen_ElapsedTen_Mistakes2_Patience80_Impatient()
         {
             var session = new GameSession();
 
@@ -62,7 +62,7 @@ namespace LanternHollow.Tests
             Assert.AreEqual(10f, session.Elapsed, Tolerance);
             Assert.AreEqual(2, session.Job.Mistakes);
             Assert.AreEqual(80f, session.Patience, Tolerance);
-            Assert.AreEqual(CustomerAction.Wait, session.CustomerAction);
+            Assert.AreEqual(CustomerAction.Impatient, session.CustomerAction);
         }
 
         [Test]

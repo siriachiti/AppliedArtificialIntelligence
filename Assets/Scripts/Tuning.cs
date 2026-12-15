@@ -10,7 +10,7 @@ namespace LanternHollow
         public const float MaxPatience = 120f;              // seconds
         public const float PatienceLostPerSecond = 1f;      // patience per second
         public const float PatienceLostPerMistake = 15f;    // patience per mistake
-        public const float ImpatientThreshold = 30f;        // below this → Impatient
+        public const float ImpatientThreshold = 100f;       // below this → Impatient
 
         // Play button feedback.
         public const float PlayFlashSeconds = 0.3f;
