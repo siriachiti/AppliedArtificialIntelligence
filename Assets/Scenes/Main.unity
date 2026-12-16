@@ -231,7 +231,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -74, y: -61}
-  m_SizeDelta: {x: 200, y: 107.81}
+  m_SizeDelta: {x: 415.5685, y: 194.1583}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &155504006
 CanvasRenderer:
@@ -268,7 +268,7 @@ MonoBehaviour:
     m_BestFit: 0
     m_MinSize: 5
     m_MaxSize: 80
-    m_Alignment: 1
+    m_Alignment: 2
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
